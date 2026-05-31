@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "sundrip-cart": {
+      "type": "sundrip-cart",
+      "settings": {}
+    }
+  },
+  "order": ["sundrip-cart"]
+}

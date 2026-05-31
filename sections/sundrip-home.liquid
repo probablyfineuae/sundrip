@@ -1,0 +1,313 @@
+<!-- Hero -->
+<section class="hero">
+  {% if section.settings.hero_video_url != blank %}
+  <video class="hero-video" autoplay muted loop playsinline
+    {% if section.settings.hero_poster != blank %}poster="{{ section.settings.hero_poster | image_url: width: 1600 }}"{% endif %}>
+    <source src="{{ section.settings.hero_video_url }}" type="video/mp4">
+  </video>
+  {% elsif section.settings.hero_image != blank %}
+  <div class="hero-img" style="background-image: url('{{ section.settings.hero_image | image_url: width: 1800 }}')"></div>
+  {% else %}
+  <div class="hero-bg"></div>
+  {% endif %}
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">{{ section.settings.hero_eyebrow | default: 'Drop 001 — Dubai, 2026' }}</div>
+    <h1 class="hero-title">{{ section.settings.hero_headline | default: 'Looks gray indoors.' }}<br><em>{{ section.settings.hero_headline_grad | default: 'Looks incredible outdoors.' }}</em></h1>
+    <p class="hero-sub">{{ section.settings.hero_sub | default: 'A shirt that rewards you for going outside. Finally a reason.' }}</p>
+    <div class="hero-btns">
+      <a href="/collections/all" class="btn-primary">{{ section.settings.hero_cta_primary | default: 'Shop the Drop' }}</a>
+      <a href="#how-it-works" class="btn-outline">{{ section.settings.hero_cta_secondary | default: 'How It Works' }}</a>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="reveal-strip" id="how-it-works">
+  <div class="reveal-item">
+    <div class="reveal-num">01 — Indoors</div>
+    <h3>Looks like a normal shirt.</h3>
+    <p>Clean. Grayscale. Nobody knows anything. The kind of shirt your mom approves of.</p>
+  </div>
+  <div class="reveal-item">
+    <div class="reveal-num">02 — Step Outside</div>
+    <h3>Full color in seconds.</h3>
+    <p>Proprietary ink activates in direct sunlight. No batteries. No app. No filter. Just a shirt doing something your other shirts can't.</p>
+  </div>
+  <div class="reveal-item">
+    <div class="reveal-num">03 — Back Inside</div>
+    <h3>Resets. Every time.</h3>
+    <p>Washes. Repeats. Keeps going. Like your dad's opinions at dinner — but in a good way.</p>
+  </div>
+</section>
+
+<!-- Collection Header -->
+<div class="collection-header">
+  <div>
+    <div class="collection-label">{{ section.settings.collection_label | default: 'Drop 001' }}</div>
+    <h2 class="collection-title">{{ section.settings.collection_title | default: 'UAE True Colors Collection' }}</h2>
+  </div>
+  <div class="collection-meta">{{ section.settings.collection_meta | default: 'S–XXL · Ships from Dubai' }}</div>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+  <div class="filter-tabs">
+    <button class="filter-tab active" onclick="filterProducts('all', this)">All</button>
+    <button class="filter-tab" onclick="filterProducts('tee', this)">Tees</button>
+    <button class="filter-tab" onclick="filterProducts('heavy', this)">Heavyweights</button>
+    <button class="filter-tab" onclick="filterProducts('collab', this)">Collabs</button>
+  </div>
+  <select class="sort-select" aria-label="Sort products">
+    <option>Sort: Featured</option>
+    <option>Price: Low to High</option>
+    <option>Price: High to Low</option>
+    <option>Newest</option>
+  </select>
+</div>
+
+<!-- Product Grid -->
+<div class="product-grid">
+  {% assign all_products = collections.all.products %}
+  {% if all_products.size > 0 %}
+    {% for product in all_products %}
+    <div class="product-card" data-cat="{{ product.type | downcase | replace: ' ', '-' | default: 'tee' }}">
+      {% if forloop.first %}
+      <div class="card-badge badge-drop">Drop 001</div>
+      {% elsif product.tags contains 'new' %}
+      <div class="card-badge badge-new">New</div>
+      {% endif %}
+      <a href="{{ product.url }}">
+        <div class="card-img-wrap">
+          {% if product.featured_image %}
+          <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
+          {% else %}
+          <div class="card-placeholder">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="120" height="120" fill="#f2f1ee"/>
+              <path d="M36 44 L60 36 L84 44 L84 84 L36 84 Z" stroke="#dddbd7" stroke-width="2" fill="none"/>
+              <path d="M36 44 C36 44 48 52 60 52 C72 52 84 44 84 44" stroke="#dddbd7" stroke-width="2" fill="none"/>
+            </svg>
+          </div>
+          {% endif %}
+          <div class="card-actions">
+            <button class="card-action-btn" onclick="event.preventDefault(); event.stopPropagation(); openModal('{{ product.title | escape }}', {{ product.first_available_variant.id }})">Quick Add</button>
+          </div>
+        </div>
+        <div class="card-info">
+          <div class="card-name">{{ product.title }}</div>
+          <div class="card-sub">200GSM · Drop 001</div>
+          <div class="card-price">{{ product.price | money }}</div>
+          <div class="card-sizes">
+            {% assign size_option = nil %}
+            {% for option in product.options_with_values %}
+              {% if option.name == 'Size' or option.name == 'size' %}
+                {% assign size_option = option %}
+              {% endif %}
+            {% endfor %}
+            {% if size_option %}
+              {% for value in size_option.values %}
+              <span class="size-dot">{{ value | truncate: 3, '' }}</span>
+              {% endfor %}
+            {% else %}
+              <span class="size-dot">S</span>
+              <span class="size-dot">M</span>
+              <span class="size-dot">L</span>
+              <span class="size-dot">XL</span>
+            {% endif %}
+          </div>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  {% else %}
+  <div style="grid-column:1/-1;padding:80px 40px;text-align:center;border:1px dashed var(--c-border);background:var(--c-surface);">
+    <p style="font-family:var(--mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--c-orange);margin-bottom:12px;">Drop 001 — Coming Soon</p>
+    <p style="font-size:24px;font-weight:700;margin-bottom:8px;">The shirts are coming.</p>
+    <p style="font-size:14px;color:var(--c-ink-light);">Sign up on WhatsApp for early access.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Demo Section -->
+<div class="reveal-demo">
+  <div class="reveal-demo-panel dark">
+    <div class="demo-eyebrow">☁ Shade</div>
+    <h3 class="demo-title">Looks like a shirt.<br>Behaves like a shirt.</h3>
+    <p class="demo-body">Indoors, at your desk, in your car — totally normal. Gray. Understated. The kind of shirt that gets zero comments at the office.</p>
+  </div>
+  <div class="demo-img-wrap shade-wrap">
+    {% if section.settings.demo_shade_image != blank %}
+    <img src="{{ section.settings.demo_shade_image | image_url: width: 900 }}" alt="Shade mode">
+    {% endif %}
+    <div class="demo-label">☁ Indoors — Shade</div>
+  </div>
+  <div class="demo-img-wrap">
+    {% if section.settings.demo_sun_image != blank %}
+    <img src="{{ section.settings.demo_sun_image | image_url: width: 900 }}" alt="Sun mode">
+    {% endif %}
+    <div class="demo-label">☀ Outdoors — Sunlight</div>
+  </div>
+  <div class="reveal-demo-panel light">
+    <div class="demo-eyebrow">☀ Sun</div>
+    <h3 class="demo-title">Step outside.<br><span class="grad">Full color in seconds.</span></h3>
+    <p class="demo-body">Proprietary SolarShift™ ink activates the moment UV hits it. No batteries. No app. No filter. Just a shirt doing something your other shirts categorically cannot.</p>
+  </div>
+</div>
+
+<!-- FAQ -->
+<section class="faq-section">
+  <div class="faq-header">
+    <div class="eyebrow">Questions</div>
+    <h2>Answered.</h2>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">How does it work?</div>
+    <div class="faq-a">It's proprietary ink. The sun activates it. Full color in seconds. Fades back indoors. Repeat forever. That's all you're getting.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">No seriously — how does it work?</div>
+    <div class="faq-a">SolarShift™ ink. Premixed, screen-printed, UV-reactive pigments. Years to develop. Works on cotton. Ships ready to wear. The full technical breakdown is at solarshift.ae if you need it for work purposes.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">Does it wash?</div>
+    <div class="faq-a">Yes. It's a shirt.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">Does the effect wear off?</div>
+    <div class="faq-a">No. It keeps going. Like your dad's opinions at dinner, but in a good way. Wash durability is tested and documented — ask us if you need the data sheet.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">Where do you ship?</div>
+    <div class="faq-a">From Dubai, currently. UAE same-week. GCC in a few days. International: ask us on WhatsApp and we'll work it out.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">Stays gray if you never go outside?</div>
+    <div class="faq-a">Correct. That's between you and your therapist.</div>
+  </div>
+</section>
+
+<!-- Wholesale -->
+<section class="wholesale" id="wholesale">
+  <div>
+    <div class="wholesale-label">Bulk &amp; Custom</div>
+    <h2>Hotels. Events. Tourist shops. Your brand.</h2>
+    <p>Your company logo doing something it's never done before. Two-day turnaround on reorders. Don't overthink it.</p>
+    <a href="https://wa.me/971557869849" class="wa-btn" target="_blank" rel="noopener">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      WhatsApp Us
+    </a>
+  </div>
+  <ul class="wholesale-features">
+    <li class="wholesale-feature"><span class="feature-dot"></span>Hotels, resorts &amp; tourist attractions — we've printed for all of them</li>
+    <li class="wholesale-feature"><span class="feature-dot"></span>Events &amp; brand activations — shirts that become content</li>
+    <li class="wholesale-feature"><span class="feature-dot"></span>Minimum orders start at 50 units</li>
+    <li class="wholesale-feature"><span class="feature-dot"></span>Two-day turnaround on reorders from existing artwork</li>
+    <li class="wholesale-feature"><span class="feature-dot"></span>UAE production coming online late 2026. Currently shipping from Cancún.</li>
+  </ul>
+</section>
+
+{% schema %}
+{
+  "name": "SunDrip Home",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Hero"
+    },
+    {
+      "type": "text",
+      "id": "hero_video_url",
+      "label": "Hero Video URL",
+      "info": "Upload video to Shopify Admin → Content → Files, then paste the CDN URL here"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Hero Background Image (fallback if no video)"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_poster",
+      "label": "Hero Video Poster (shown while video loads)"
+    },
+    {
+      "type": "text",
+      "id": "hero_eyebrow",
+      "label": "Hero Eyebrow Text",
+      "default": "Drop 001 — Dubai, 2026"
+    },
+    {
+      "type": "text",
+      "id": "hero_headline",
+      "label": "Hero Headline (plain)",
+      "default": "Looks gray indoors."
+    },
+    {
+      "type": "text",
+      "id": "hero_headline_grad",
+      "label": "Hero Headline (gradient line)",
+      "default": "Looks incredible outdoors."
+    },
+    {
+      "type": "text",
+      "id": "hero_sub",
+      "label": "Hero Subheading",
+      "default": "A shirt that rewards you for going outside. Finally a reason."
+    },
+    {
+      "type": "text",
+      "id": "hero_cta_primary",
+      "label": "Primary CTA Label",
+      "default": "Shop the Drop"
+    },
+    {
+      "type": "text",
+      "id": "hero_cta_secondary",
+      "label": "Secondary CTA Label",
+      "default": "How It Works"
+    },
+    {
+      "type": "header",
+      "content": "Collection"
+    },
+    {
+      "type": "text",
+      "id": "collection_label",
+      "label": "Collection Label (mono caps)",
+      "default": "Drop 001"
+    },
+    {
+      "type": "text",
+      "id": "collection_title",
+      "label": "Collection Title",
+      "default": "UAE True Colors Collection"
+    },
+    {
+      "type": "text",
+      "id": "collection_meta",
+      "label": "Collection Meta (right side)",
+      "default": "S–XXL · Ships from Dubai"
+    },
+    {
+      "type": "header",
+      "content": "Demo Section"
+    },
+    {
+      "type": "image_picker",
+      "id": "demo_shade_image",
+      "label": "Demo: Shade / Indoor image"
+    },
+    {
+      "type": "image_picker",
+      "id": "demo_sun_image",
+      "label": "Demo: Sun / Outdoor image"
+    }
+  ],
+  "presets": [
+    {
+      "name": "SunDrip Home"
+    }
+  ]
+}
+{% endschema %}

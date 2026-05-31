@@ -1,0 +1,481 @@
+{% doc %}
+  @prompt
+    Create a product page section or snippet that conditionally changes the add-to-cart button and displays batch messaging based on a product metafield called custom.batch_mode. The logic should be:1. If custom.batch_mode = "preorder":    - Change the add-to-cart button text to "Pre-order"   - Show a banner/notice above the button saying "Batch 1 is sold out — Batch 2 ships on [date from metafield custom.preorder_ship_date]"   - Style the banner distinctively (e.g. warm highlight color)2. If custom.batch_mode = "batch1" or not set:   - Show the normal "Add to cart" button with no extra messaging3. If the product is fully sold out (both batches exhausted):   - Show standard sold out stateThe solution should work with the existing product form and not break the native add-to-cart functionality. Use the metafields custom.batch_mode and custom.preorder_ship_date.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% liquid
+  assign batch_mode = product.metafields.custom.batch_mode.value
+  assign preorder_ship_date = product.metafields.custom.preorder_ship_date.value
+  assign is_preorder = false
+  
+  if batch_mode == 'preorder'
+    assign is_preorder = true
+  endif
+%}
+
+{% style %}
+  .ai-batch-product-form-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+  }
+
+  .ai-batch-product-form__container-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .ai-batch-product-form__banner-{{ ai_gen_id }} {
+    padding: {{ block.settings.banner_padding }}px;
+    background-color: {{ block.settings.banner_bg_color }};
+    border-left: 4px solid {{ block.settings.banner_accent_color }};
+    border-radius: {{ block.settings.banner_border_radius }}px;
+    color: {{ block.settings.banner_text_color }};
+  }
+
+  .ai-batch-product-form__banner-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.banner_title_size }}px;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+  }
+
+  .ai-batch-product-form__banner-message-{{ ai_gen_id }} {
+    font-size: {{ block.settings.banner_text_size }}px;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .ai-batch-product-form__form-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ai-batch-product-form__variant-select-{{ ai_gen_id }} {
+    padding: 12px 16px;
+    border: 1px solid {{ block.settings.input_border_color }};
+    border-radius: {{ block.settings.input_border_radius }}px;
+    font-size: 16px;
+    background-color: #ffffff;
+    cursor: pointer;
+  }
+
+  .ai-batch-product-form__quantity-wrapper-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .ai-batch-product-form__quantity-label-{{ ai_gen_id }} {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .ai-batch-product-form__quantity-input-{{ ai_gen_id }} {
+    width: 80px;
+    padding: 10px 12px;
+    border: 1px solid {{ block.settings.input_border_color }};
+    border-radius: {{ block.settings.input_border_radius }}px;
+    font-size: 16px;
+    text-align: center;
+  }
+
+  .ai-batch-product-form__button-{{ ai_gen_id }} {
+    padding: {{ block.settings.button_padding }}px;
+    background-color: {{ block.settings.button_bg_color }};
+    color: {{ block.settings.button_text_color }};
+    border: none;
+    border-radius: {{ block.settings.button_border_radius }}px;
+    font-size: {{ block.settings.button_text_size }}px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    width: 100%;
+  }
+
+  .ai-batch-product-form__button-{{ ai_gen_id }}:hover:not(:disabled) {
+    background-color: {{ block.settings.button_hover_bg_color }};
+  }
+
+  .ai-batch-product-form__button-{{ ai_gen_id }}:disabled {
+    background-color: {{ block.settings.button_disabled_bg_color }};
+    color: {{ block.settings.button_disabled_text_color }};
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .ai-batch-product-form__preorder-button-{{ ai_gen_id }} {
+    background-color: {{ block.settings.preorder_button_bg_color }};
+  }
+
+  .ai-batch-product-form__preorder-button-{{ ai_gen_id }}:hover:not(:disabled) {
+    background-color: {{ block.settings.preorder_button_hover_bg_color }};
+  }
+
+  .ai-batch-product-form__sold-out-message-{{ ai_gen_id }} {
+    padding: 16px;
+    background-color: {{ block.settings.sold_out_bg_color }};
+    color: {{ block.settings.sold_out_text_color }};
+    text-align: center;
+    border-radius: {{ block.settings.button_border_radius }}px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-batch-product-form-{{ ai_gen_id }} {
+      width: 100%;
+    }
+  }
+{% endstyle %}
+
+<batch-product-form-{{ ai_gen_id }}
+  class="ai-batch-product-form-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-batch-product-form__container-{{ ai_gen_id }}">
+    {% if is_preorder %}
+      <div class="ai-batch-product-form__banner-{{ ai_gen_id }}">
+        <div class="ai-batch-product-form__banner-title-{{ ai_gen_id }}">
+          {{ block.settings.batch_sold_out_title }}
+        </div>
+        <div class="ai-batch-product-form__banner-message-{{ ai_gen_id }}">
+          {% if preorder_ship_date != blank %}
+            {{ block.settings.batch_message_prefix }} {{ preorder_ship_date }}
+          {% else %}
+            {{ block.settings.batch_message_prefix }} [Date not set]
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% assign batch_mode = product.metafields.custom.batch_mode %}
+{% assign ship_date = product.metafields.custom.preorder_ship_date %}
+
+{% if batch_mode == 'preorder' %}
+  <div style="background:#fff3cd; border:1px solid #ffc107; padding:12px 16px; border-radius:6px; margin-bottom:16px;">
+    <strong>Batch 1 is sold out</strong> — Batch 2 ships on {{ ship_date }}
+  </div>
+{% endif %}
+
+  </div>
+</batch-product-form-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class BatchProductForm{{ai_gen_id}} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.form = this.querySelector('form');
+        this.variantSelect = this.querySelector('[data-variant-select]');
+        this.addToCartButton = this.querySelector('[data-add-to-cart]');
+
+        if (this.variantSelect) {
+          this.variantSelect.addEventListener('change', this.onVariantChange.bind(this));
+        }
+
+        if (this.form) {
+          this.form.addEventListener('submit', this.onFormSubmit.bind(this));
+        }
+      }
+
+      onVariantChange(event) {
+        const selectedOption = event.target.options[event.target.selectedIndex];
+        const isAvailable = !selectedOption.disabled;
+
+        if (this.addToCartButton) {
+          this.addToCartButton.disabled = !isAvailable;
+        }
+      }
+
+      onFormSubmit(event) {
+        event.preventDefault();
+
+        const formData = new FormData(this.form);
+
+        fetch('/cart/add.js', {
+          method: 'POST',
+          body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+          window.dispatchEvent(new CustomEvent('cart:item-added', { detail: data }));
+          
+          if (window.Shopify && window.Shopify.theme && window.Shopify.theme.cartDrawer) {
+            window.Shopify.theme.cartDrawer.open();
+          } else {
+            window.location.href = '/cart';
+          }
+        })
+        .catch(error => {
+          console.error('Error adding to cart:', error);
+        });
+      }
+    }
+
+    customElements.define('batch-product-form-{{ ai_gen_id }}', BatchProductForm{{ai_gen_id}});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Batch mode product form",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Batch banner"
+    },
+    {
+      "type": "text",
+      "id": "batch_sold_out_title",
+      "label": "Banner title",
+      "default": "Batch 1 is sold out"
+    },
+    {
+      "type": "text",
+      "id": "batch_message_prefix",
+      "label": "Banner message",
+      "default": "Batch 2 ships on"
+    },
+    {
+      "type": "color",
+      "id": "banner_bg_color",
+      "label": "Background color",
+      "default": "#FFF4E6"
+    },
+    {
+      "type": "color",
+      "id": "banner_accent_color",
+      "label": "Accent color",
+      "default": "#FF9800"
+    },
+    {
+      "type": "color",
+      "id": "banner_text_color",
+      "label": "Text color",
+      "default": "#663C00"
+    },
+    {
+      "type": "range",
+      "id": "banner_padding",
+      "label": "Padding",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "banner_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "banner_title_size",
+      "label": "Title size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "banner_text_size",
+      "label": "Text size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Button text"
+    },
+    {
+      "type": "text",
+      "id": "add_to_cart_text",
+      "label": "Add to cart text",
+      "default": "Add to cart"
+    },
+    {
+      "type": "text",
+      "id": "preorder_button_text",
+      "label": "Pre-order text",
+      "default": "Pre-order"
+    },
+    {
+      "type": "text",
+      "id": "sold_out_text",
+      "label": "Sold out text",
+      "default": "Sold out"
+    },
+    {
+      "type": "text",
+      "id": "variant_sold_out_text",
+      "label": "Variant sold out text",
+      "default": "Sold out"
+    },
+    {
+      "type": "header",
+      "content": "Button style"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Background color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_bg_color",
+      "label": "Hover background color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "preorder_button_bg_color",
+      "label": "Pre-order background color",
+      "default": "#FF9800"
+    },
+    {
+      "type": "color",
+      "id": "preorder_button_hover_bg_color",
+      "label": "Pre-order hover background",
+      "default": "#F57C00"
+    },
+    {
+      "type": "color",
+      "id": "button_disabled_bg_color",
+      "label": "Disabled background color",
+      "default": "#CCCCCC"
+    },
+    {
+      "type": "color",
+      "id": "button_disabled_text_color",
+      "label": "Disabled text color",
+      "default": "#666666"
+    },
+    {
+      "type": "range",
+      "id": "button_padding",
+      "label": "Padding",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "button_text_size",
+      "label": "Text size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Sold out state"
+    },
+    {
+      "type": "color",
+      "id": "sold_out_bg_color",
+      "label": "Background color",
+      "default": "#F5F5F5"
+    },
+    {
+      "type": "color",
+      "id": "sold_out_text_color",
+      "label": "Text color",
+      "default": "#666666"
+    },
+    {
+      "type": "header",
+      "content": "Form inputs"
+    },
+    {
+      "type": "color",
+      "id": "input_border_color",
+      "label": "Border color",
+      "default": "#CCCCCC"
+    },
+    {
+      "type": "range",
+      "id": "input_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Quantity selector"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "Show quantity selector",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "quantity_label",
+      "label": "Label",
+      "default": "Quantity"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Batch mode product form"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,164 @@
+<!-- Breadcrumb -->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="/">Home</a>
+  <span class="breadcrumb-sep">/</span>
+  <a href="{{ product.collections.first.url | default: '/collections/all' }}">{{ product.collections.first.title | default: 'Shop' }}</a>
+  <span class="breadcrumb-sep">/</span>
+  <span>{{ product.title }}</span>
+</nav>
+
+<!-- Product layout -->
+<div class="product-page">
+
+  <!-- Gallery -->
+  <div class="product-gallery">
+    <div class="product-main-img" id="main-img">
+      {% if product.featured_image %}
+      <img src="{{ product.featured_image | image_url: width: 1200 }}" alt="{{ product.title | escape }}" id="main-img-el">
+      {% else %}
+      <div class="card-placeholder" style="height:100%;">
+        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:30%;max-width:180px;">
+          <rect width="120" height="120" fill="#f2f1ee"/>
+          <path d="M36 44 L60 36 L84 44 L84 84 L36 84 Z" stroke="#dddbd7" stroke-width="2" fill="none"/>
+          <path d="M36 44 C36 44 48 52 60 52 C72 52 84 44 84 44" stroke="#dddbd7" stroke-width="2" fill="none"/>
+        </svg>
+      </div>
+      {% endif %}
+    </div>
+    {% if product.images.size > 1 %}
+    <div class="product-thumbs">
+      {% for image in product.images limit: 5 %}
+      <button class="product-thumb{% if forloop.first %} active{% endif %}"
+              onclick="switchImage('{{ image | image_url: width: 1200 }}', this)"
+              aria-label="View image {{ forloop.index }}">
+        <img src="{{ image | image_url: width: 120 }}" alt="{{ product.title | escape }} {{ forloop.index }}" loading="lazy">
+      </button>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Info panel -->
+  <div class="product-info-panel">
+    <div class="collection-label">{{ product.collections.first.title | default: 'Drop 001' }}</div>
+    <h1>{{ product.title }}</h1>
+    <div class="product-price-large" id="product-price">{{ product.price | money }}</div>
+
+    <form method="post" action="/cart/add" id="product-form">
+      <input type="hidden" name="id" id="variant-id" value="{{ product.selected_or_first_available_variant.id }}">
+      <input type="hidden" name="quantity" value="1">
+
+      {% assign variants_json = product.variants | json %}
+      <script id="product-variants-json" type="application/json">{{ variants_json }}</script>
+
+      <div class="product-form">
+        {% for option in product.options_with_values %}
+        <div class="product-option">
+          <div class="option-label">{{ option.name }}</div>
+          <div class="option-values" data-option-index="{{ forloop.index0 }}">
+            {% for value in option.values %}
+            <button type="button"
+                    class="option-btn{% if forloop.first %} active{% endif %}"
+                    data-option-index="{{ forloop.parentloop.index0 }}"
+                    data-value="{{ value | escape }}"
+                    onclick="selectOption(this)">{{ value }}</button>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+{% assign batch_mode = product.metafields.custom.batch_mode %}
+{% assign ship_date = product.metafields.custom.preorder_ship_date %}
+
+{% if batch_mode == 'preorder' %}
+  <div style="background:#fff3cd; border:1px solid #ffc107; padding:12px 16px; border-radius:6px; margin-bottom:16px;">
+    <strong>Batch 1 is sold out</strong> — Batch 2 ships on {{ ship_date }}
+  </div>
+{% endif %}
+
+        <button type="submit" class="add-to-cart-btn" id="add-to-cart-btn">
+          {% if product.selected_or_first_available_variant.available %}
+          Add to Cart — {{ product.selected_or_first_available_variant.price | money }}
+          {% else %}
+          Sold Out
+          {% endif %}
+        </button>
+
+        <a href="https://wa.me/971557869849?text=Hi!%20I%27m%20interested%20in%20{{ product.title | url_encode }}"
+           class="btn-ghost" style="text-align:center;" target="_blank" rel="noopener">
+          Questions? WhatsApp Us
+        </a>
+      </div>
+    </form>
+
+    {% if product.description != blank %}
+    <div class="product-description">
+      {{ product.description }}
+    </div>
+    {% endif %}
+
+    <div class="product-description">
+      <h3>About SolarShift™ Ink</h3>
+      <p>Proprietary UV-reactive pigments screen-printed on 200GSM premium cotton. Activates in direct sunlight. Resets indoors. Machine washable. Ships from Dubai.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  var productVariants = JSON.parse(document.getElementById('product-variants-json').textContent);
+  var selectedOptions = {};
+
+  document.querySelectorAll('.option-btn.active').forEach(function(btn) {
+    selectedOptions[btn.dataset.optionIndex] = btn.dataset.value;
+  });
+  updateVariantFromOptions();
+
+  function selectOption(btn) {
+    var idx = btn.dataset.optionIndex;
+    document.querySelectorAll('.option-values[data-option-index="' + idx + '"] .option-btn').forEach(function(b) {
+      b.classList.remove('active');
+    });
+    btn.classList.add('active');
+    selectedOptions[idx] = btn.dataset.value;
+    updateVariantFromOptions();
+  }
+
+  function updateVariantFromOptions() {
+    var variant = productVariants.find(function(v) {
+      return v.options.every(function(opt, i) {
+        return selectedOptions[i] === undefined || selectedOptions[i] === opt;
+      });
+    });
+    if (!variant) return;
+
+    document.getElementById('variant-id').value = variant.id;
+
+    var addBtn = document.getElementById('add-to-cart-btn');
+    var price = (variant.price / 100).toLocaleString('en-AE', { style: 'currency', currency: 'AED', minimumFractionDigits: 0 });
+    if (variant.available) {
+      addBtn.textContent = 'Add to Cart — ' + price;
+      addBtn.disabled = false;
+    } else {
+      addBtn.textContent = 'Sold Out';
+      addBtn.disabled = true;
+    }
+  }
+
+  function switchImage(url, thumbBtn) {
+    var mainImg = document.getElementById('main-img-el');
+    if (mainImg) mainImg.src = url;
+    document.querySelectorAll('.product-thumb').forEach(function(t) { t.classList.remove('active'); });
+    thumbBtn.classList.add('active');
+  }
+</script>
+
+{% schema %}
+{
+  "name": "SunDrip Product",
+  "settings": [],
+  "presets": [
+    {
+      "name": "SunDrip Product"
+    }
+  ]
+}
+{% endschema %}

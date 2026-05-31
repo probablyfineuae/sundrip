@@ -1,0 +1,128 @@
+<!-- Collection page header -->
+<div class="collection-header">
+  <div>
+    <div class="collection-label">{{ section.settings.collection_label | default: 'SunDrip™' }}</div>
+    <h1 class="collection-title">{{ collection.title }}</h1>
+  </div>
+  <div class="collection-meta">{{ collection.products_count }} items · S–XXL · Ships from Dubai</div>
+</div>
+
+<!-- Filter bar -->
+<div class="filter-bar">
+  <div class="filter-tabs">
+    <button class="filter-tab active" onclick="filterProducts('all', this)">All</button>
+    <button class="filter-tab" onclick="filterProducts('tee', this)">Tees</button>
+    <button class="filter-tab" onclick="filterProducts('heavy', this)">Heavyweights</button>
+    <button class="filter-tab" onclick="filterProducts('collab', this)">Collabs</button>
+  </div>
+  <select class="sort-select" aria-label="Sort products" onchange="sortCollection(this.value)">
+    <option value="">Sort: Featured</option>
+    <option value="price-asc">Price: Low to High</option>
+    <option value="price-desc">Price: High to Low</option>
+    <option value="created-desc">Newest</option>
+    <option value="best-selling">Best Selling</option>
+  </select>
+</div>
+
+<!-- Product grid -->
+<div class="collection-page">
+  <div class="product-grid-wrap">
+    {% paginate collection.products by 24 %}
+    <div class="product-grid">
+      {% for product in collection.products %}
+      <div class="product-card" data-cat="{{ product.type | downcase | replace: ' ', '-' | default: 'tee' }}">
+        {% if product.tags contains 'new' %}
+        <div class="card-badge badge-new">New</div>
+        {% elsif product.tags contains 'drop-001' or forloop.first %}
+        <div class="card-badge badge-drop">Drop 001</div>
+        {% endif %}
+        <a href="{{ product.url }}">
+          <div class="card-img-wrap">
+            {% if product.featured_image %}
+            <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
+            {% else %}
+            <div class="card-placeholder">
+              <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="120" height="120" fill="#f2f1ee"/>
+                <path d="M36 44 L60 36 L84 44 L84 84 L36 84 Z" stroke="#dddbd7" stroke-width="2" fill="none"/>
+                <path d="M36 44 C36 44 48 52 60 52 C72 52 84 44 84 44" stroke="#dddbd7" stroke-width="2" fill="none"/>
+              </svg>
+            </div>
+            {% endif %}
+            <div class="card-actions">
+              <button class="card-action-btn" onclick="event.preventDefault(); event.stopPropagation(); openModal('{{ product.title | escape }}', {{ product.first_available_variant.id }})">Quick Add</button>
+            </div>
+          </div>
+          <div class="card-info">
+            <div class="card-name">{{ product.title }}</div>
+            <div class="card-sub">200GSM · Drop 001</div>
+            <div class="card-price">{{ product.price | money }}</div>
+            <div class="card-sizes">
+              {% assign size_option = nil %}
+              {% for option in product.options_with_values %}
+                {% if option.name == 'Size' or option.name == 'size' %}
+                  {% assign size_option = option %}
+                {% endif %}
+              {% endfor %}
+              {% if size_option %}
+                {% for value in size_option.values %}
+                <span class="size-dot">{{ value | truncate: 3, '' }}</span>
+                {% endfor %}
+              {% else %}
+                <span class="size-dot">S</span>
+                <span class="size-dot">M</span>
+                <span class="size-dot">L</span>
+                <span class="size-dot">XL</span>
+              {% endif %}
+            </div>
+          </div>
+        </a>
+      </div>
+      {% else %}
+      <div style="grid-column:1/-1;padding:80px 40px;text-align:center;border:1px dashed var(--c-border);background:var(--c-surface);">
+        <p style="font-family:var(--mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--c-orange);margin-bottom:12px;">Coming Soon</p>
+        <p style="font-size:24px;font-weight:700;margin-bottom:8px;">No products yet.</p>
+        <p style="font-size:14px;color:var(--c-ink-light);">Check back soon or <a href="https://wa.me/971557869849">message us on WhatsApp</a>.</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if paginate.pages > 1 %}
+    <div style="display:flex;justify-content:center;gap:8px;padding:48px 0;">
+      {% if paginate.previous %}
+      <a href="{{ paginate.previous.url }}" class="btn-ghost">← Previous</a>
+      {% endif %}
+      {% for part in paginate.parts %}
+        {% if part.is_link %}
+        <a href="{{ part.url }}" class="btn-ghost">{{ part.title }}</a>
+        {% else %}
+        <span class="btn-ghost" style="background:var(--c-ink);color:#fff;border-color:var(--c-ink);">{{ part.title }}</span>
+        {% endif %}
+      {% endfor %}
+      {% if paginate.next %}
+      <a href="{{ paginate.next.url }}" class="btn-ghost">Next →</a>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% endpaginate %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "SunDrip Collection",
+  "settings": [
+    {
+      "type": "text",
+      "id": "collection_label",
+      "label": "Collection Label (mono caps above title)",
+      "default": "SunDrip™"
+    }
+  ],
+  "presets": [
+    {
+      "name": "SunDrip Collection"
+    }
+  ]
+}
+{% endschema %}

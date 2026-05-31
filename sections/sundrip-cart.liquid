@@ -1,0 +1,88 @@
+<div class="cart-page">
+  <div class="cart-page-header">
+    <div class="collection-label">Your Order</div>
+    <h1>{% if cart.item_count == 0 %}Your cart{% else %}{{ cart.item_count }} item{% if cart.item_count != 1 %}s{% endif %}{% endif %}</h1>
+  </div>
+
+  {% if cart.item_count > 0 %}
+  <form action="/cart" method="post" id="cart-form">
+    <div class="cart-items">
+      {% for item in cart.items %}
+      <div class="cart-item">
+        <a href="{{ item.url }}" class="cart-item-img">
+          {% if item.image %}
+          <img src="{{ item.image | image_url: width: 200 }}" alt="{{ item.title | escape }}">
+          {% endif %}
+        </a>
+        <div class="cart-item-details">
+          <a href="{{ item.url }}" class="cart-item-name">{{ item.product.title }}</a>
+          {% unless item.variant.title == 'Default Title' %}
+          <div class="cart-item-variant">{{ item.variant.title }}</div>
+          {% endunless %}
+          <div class="cart-item-qty">
+            <button type="button" class="qty-btn" onclick="updateQty(this, -1)" aria-label="Decrease quantity">−</button>
+            <input class="qty-input" type="number" name="updates[{{ item.key }}]" value="{{ item.quantity }}" min="0" aria-label="Quantity">
+            <button type="button" class="qty-btn" onclick="updateQty(this, 1)" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+        <div class="cart-item-price-col">
+          <div class="cart-item-price">{{ item.line_price | money }}</div>
+          <button type="button" class="cart-item-remove"
+                  onclick="removeItem('{{ item.key }}')" aria-label="Remove item">
+            Remove
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="cart-footer">
+      <div class="cart-subtotal">
+        <span>Subtotal</span>
+        <span>{{ cart.total_price | money }}</span>
+      </div>
+      <p class="cart-note">Shipping &amp; taxes calculated at checkout · Free shipping on UAE orders over 200 AED</p>
+      <div class="cart-ctas">
+        <button type="submit" name="checkout" class="checkout-btn">Proceed to Checkout →</button>
+        <a href="/collections/all" class="btn-ghost" style="text-align:center;">Continue Shopping</a>
+      </div>
+    </div>
+  </form>
+
+  {% else %}
+  <div class="cart-empty">
+    <p>Your cart is empty.</p>
+    <a href="/collections/all" class="btn-primary dark">Shop the Drop</a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  function updateQty(btn, delta) {
+    var input = btn.parentNode.querySelector('.qty-input');
+    var val = parseInt(input.value) + delta;
+    if (val < 0) val = 0;
+    input.value = val;
+    document.getElementById('cart-form').submit();
+  }
+
+  function removeItem(key) {
+    fetch('/cart/change.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: key, quantity: 0 })
+    }).then(function() { window.location.reload(); });
+  }
+</script>
+
+{% schema %}
+{
+  "name": "SunDrip Cart",
+  "settings": [],
+  "presets": [
+    {
+      "name": "SunDrip Cart"
+    }
+  ]
+}
+{% endschema %}

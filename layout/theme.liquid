@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}{% unless page_title contains 'SunDrip' %} — SunDrip™{% endunless %}</title>
+  <meta name="description" content="{{ page_description | escape }}">
+  <meta name="theme-color" content="#f2f1ee">
+  {{ content_for_header }}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  {{ 'sundrip.css' | asset_url | stylesheet_tag }}
+</head>
+<body>
+
+  <div class="announce">
+    Drop 001 — <span class="grad-text">UAE True Colors Collection</span> — Now Shipping from Dubai · Free shipping on orders over 200 AED
+  </div>
+
+  <header class="site-header">
+    <a href="/" class="header-logo">
+      <img src="{{ 'logo.png' | asset_url }}" alt="SunDrip" height="28">
+    </a>
+    <nav aria-label="Main navigation">
+      <ul class="site-nav">
+        <li><a href="/collections/all">Shop</a></li>
+        <li><a href="/#how-it-works">How It Works</a></li>
+        <li><a href="/#wholesale">Wholesale</a></li>
+        <li><a href="mailto:hello@sundrip.ae">Contact</a></li>
+      </ul>
+    </nav>
+    <a href="/cart" class="cart-btn" aria-label="Cart">
+      Cart <span class="cart-count">{{ cart.item_count }}</span>
+    </a>
+  </header>
+
+  <main id="main-content">
+    {{ content_for_layout }}
+  </main>
+
+  <footer class="site-footer">
+    <hr class="gradient-line">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/">
+          <img src="{{ 'logo.png' | asset_url }}" alt="SunDrip" height="22">
+        </a>
+        <p>Shirts that look grayscale in the shade and show their true colors in sunlight. Made by True Colors Trading LLC, Dubai.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <a href="/collections/all">All Drops</a>
+        <a href="/collections/all">UAE True Colors</a>
+        <a href="/#wholesale">Wholesale</a>
+        <a href="/#wholesale">Custom Print</a>
+      </div>
+      <div class="footer-col">
+        <h4>Brand</h4>
+        <a href="#">Our Story</a>
+        <a href="#">SolarShift™ Ink</a>
+        <a href="#">True Colors Trading</a>
+        <a href="#">Press</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <a href="mailto:hello@sundrip.ae">hello@sundrip.ae</a>
+        <a href="https://wa.me/971557869849" target="_blank" rel="noopener">WhatsApp +971 55 786 9849</a>
+        <a href="#" target="_blank">@sundrip.ae</a>
+        <a href="#" target="_blank">@sundrip_official</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 True Colors Trading LLC. All rights reserved.</p>
+      <p class="footer-tm">SunDrip™ is a trademark of Probably Fine Holding LLC FZ. Registration pending.</p>
+    </div>
+  </footer>
+
+  <div class="modal-overlay" id="quick-add-modal" aria-modal="true" role="dialog">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
+      <div class="modal-product">Drop 001 · UAE True Colors</div>
+      <h3 class="modal-name"></h3>
+      <p>Premium 200GSM cotton. S–XXL. Ships from Dubai.</p>
+      <div class="option-label">Select your size</div>
+      <div class="modal-sizes">
+        <button class="modal-size" data-size="S" onclick="selSize(this)">S</button>
+        <button class="modal-size" data-size="M" onclick="selSize(this)">M</button>
+        <button class="modal-size" data-size="L" onclick="selSize(this)">L</button>
+        <button class="modal-size" data-size="XL" onclick="selSize(this)">XL</button>
+        <button class="modal-size" data-size="XXL" onclick="selSize(this)">XXL</button>
+      </div>
+      <div class="modal-cta-row">
+        <button class="modal-buy" onclick="addToCartModal()">Add to Cart</button>
+        <a class="modal-ig" href="https://instagram.com/sundrip.ae" target="_blank" rel="noopener">Shop on IG</a>
+      </div>
+    </div>
+  </div>
+
+  {{ 'sundrip.js' | asset_url | script_tag }}
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "sundrip-collection": {
+      "type": "sundrip-collection",
+      "settings": {
+        "collection_label": "SunDrip™"
+      }
+    }
+  },
+  "order": ["sundrip-collection"]
+}
